@@ -1,0 +1,19 @@
+main { max-width: 1360px; margin: 0 auto; padding: 26px 30px 48px; color: #34343b; font-family: Arial, sans-serif; }
+main > div:first-child { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px 22px; background: #fff; border-radius: 10px; }
+main > div:first-child h1 { margin: 0; font-size: 19px; color: #34343b; }
+main > div:first-child h2 { margin: 0 0 7px; font-size: 13px; color: #777985; }
+select, button { padding: 9px 12px; border: 1px solid #e4e5eb; border-radius: 6px; background: #fff; color: #4d4e58; font: inherit; }
+button { cursor: pointer; background: #625be7; border-color: #625be7; color: #fff; }
+button:disabled { opacity: .45; cursor: default; }
+.catalog-controls { display: flex; align-items: center; justify-content: flex-end; gap: 9px; padding: 20px 2px 14px; }
+.catalog-controls label { margin-right: auto; color: #777985; font-size: 13px; }
+.product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.Product-container { overflow: hidden; padding-bottom: 12px; background: #fff; border-radius: 10px; }
+.image-container { height: 210px; background: #fafafa; }
+.image-container img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.product-title { overflow: hidden; margin: 13px 14px 7px; color: #34343b; font-size: 15px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+.product-price { margin: 0 14px 7px; color: #625be7; font-size: 15px; }
+.Product-container p { margin: 5px 14px; color: #858691; font-size: 12px; }
+.description { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.5; }
+@media (max-width: 900px) { .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 650px) { main { padding: 14px; } main > div:first-child { align-items: flex-start; flex-direction: column; } .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .image-container { height: 165px; } .catalog-controls { flex-wrap: wrap; } }
