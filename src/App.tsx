@@ -8,7 +8,7 @@ import 'react-toastify/dist/ReactToastify.css';
 
 function App() {
   const [search,setSearch] = useState<string>("");
-  const [activeSearch,setActiveSearch] = useState<string>("");
+  // const [activeSearch,setActiveSearch] = useState<string>("");
   const [searchRequest,setSearchRequest] = useState(0);
   const [products, setProducts] = useState<Product[]>([]);
   const [pageCount,setPageCount] = useState<number>(0);
@@ -18,30 +18,58 @@ function App() {
   const [totalProducts,setTotalProducts] = useState<number>(0);
   const [sortBy, setSortBy] = useState<'rating' | 'price'>('rating');
 
+  // useEffect(()=>{
+  //   let cancelled = false;
+  //   const fetchProducts = async () =>{
+  //     setLoading(true);
+  //     setError(null);
+  //     try{
+  //       const [data,total] = activeSearch
+  //         ? await getSearchedProducts(activeSearch,pageCount)
+  //         : await getProducts(pageCount,category);
+  //       if (!cancelled) {
+  //         setTotalProducts(total);
+  //         setProducts(data);
+  //       }
+  //     }catch(err){
+  //       if (!cancelled) {
+  //         setError(err instanceof Error ? err.message : "Failed to fetch products");
+  //       }
+  //     }finally{
+  //       if (!cancelled) setLoading(false);
+  //     }
+  //   }
+  //   fetchProducts();
+  //   return () => { cancelled = true; };
+  // },[pageCount,category,activeSearch,searchRequest]);
+
   useEffect(()=>{
-    let cancelled = false;
-    const fetchProducts = async () =>{
-      setLoading(true);
-      setError(null);
+    const controller = new AbortController()
+
+    const timer = setTimeout(async ()=>{
+      setLoading(true)
+      setError(null)
       try{
-        const [data,total] = activeSearch
-          ? await getSearchedProducts(activeSearch,pageCount)
-          : await getProducts(pageCount,category);
-        if (!cancelled) {
-          setTotalProducts(total);
-          setProducts(data);
-        }
+        const [data,total] = search
+         ? await getSearchedProducts(search,pageCount,controller.signal) 
+         : await getProducts(pageCount,category,controller.signal)
+        if(!controller.signal.aborted){setProducts(data)
+        setTotalProducts(total)} 
       }catch(err){
-        if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Failed to fetch products");
-        }
+        if(!controller.signal.aborted)  {
+          setError(err instanceof Error ? err.message : "Failed to fetch products") }
       }finally{
-        if (!cancelled) setLoading(false);
+        if(!controller.signal.aborted) setLoading(false)
       }
+    },1000)
+
+    return ()=>{
+      clearTimeout(timer)
+      controller.abort()
     }
-    fetchProducts();
-    return () => { cancelled = true; };
-  },[pageCount,category,activeSearch,searchRequest]);
+    
+
+  },[pageCount,category,search,searchRequest])
 
   const sortedProducts = [...products].sort((a, b) => sortBy === 'rating'
     ? Number(b.rating) - Number(a.rating)
@@ -50,20 +78,20 @@ function App() {
   const handleCategoryChange = (newCategory: string) => {
     setCategory(newCategory);
     setSearch("");
-    setActiveSearch("");
+    // setActiveSearch("");
     setPageCount(0);
   };
 
   const handleSearch = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setPageCount(0);
-    setActiveSearch(search.trim());
+    // setActiveSearch(search.trim());
     setSearchRequest(request => request + 1);
   };
   
   const handleHome = () => {
     setSearch("");
-    setActiveSearch("");
+    // setActiveSearch("");
     setPageCount(0);
     setCategory("all");
   };
@@ -74,7 +102,7 @@ function App() {
       <div>
         <form className="product-search" onSubmit={handleSearch}>
           <input type="search" value={search} onChange={(e)=>setSearch(e.target.value)} placeholder='Search products'/>
-          <button type="submit">Search</button>
+          {/* <button type="submit">Search</button> */}
         </form>
       </div>
       {error && (
